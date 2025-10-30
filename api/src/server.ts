@@ -10,7 +10,10 @@ import { fastifyCors } from "@fastify/cors";
 import ScalarApiReference from "@scalar/fastify-api-reference";
 import { env } from "./env";
 
-import { listWebhooks } from "./routes/List-webhooks";
+import { listWebhooks } from "./routes/list-webhooks";
+import { getWebhook } from "./routes/get-webhook";
+import { deleteWebhook } from "./routes/delete-webhook";
+import { captureWebhook } from "./routes/capture-webhook";
 
 const app = fastify().withTypeProvider<ZodTypeProvider>();
 
@@ -38,7 +41,10 @@ app.register(ScalarApiReference, {
   routePrefix: "/docs",
 });
 
+app.register(getWebhook);
 app.register(listWebhooks);
+app.register(deleteWebhook);
+app.register(captureWebhook);
 
 app.listen({ port: env.PORT, host: "0.0.0.0" }).then(() => {
   console.log(`🚀 HTTP server running on http://localhost:${env.PORT}`);
