@@ -25,7 +25,7 @@ export function WebhooksListItem({
 
   const { mutate: deleteWebhook } = useMutation({
     mutationFn: async (id: string) => {
-      await fetch(`http://localhost:3333/api/webhooks/${id}`, {
+      await fetch(`${import.meta.env.VITE_API_URL}/api/webhooks/${id}`, {
         method: "DELETE",
       });
     },
@@ -64,7 +64,7 @@ export function WebhooksListItem({
 
         <IconButton
           icon={<Trash2Icon className="size-3.5 text-zinc-400" />}
-          className="opacity-0 transition-opacity group-hover:opacity-100"
+          className="opacity-0 transition-opacity group-hover:opacity-100 cursor-pointer"
           onClick={() => deleteWebhook(webhook.id)}
         />
       </div>

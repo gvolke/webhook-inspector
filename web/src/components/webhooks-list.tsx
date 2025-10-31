@@ -16,12 +16,13 @@ export function WebhooksList() {
     string | null
   >(null);
   const [isCodeDialogOpen, setIsCodeDialogOpen] = useState(false);
+  const [isLoadingHandler, setIsLoadingHandler] = useState(false);
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useSuspenseInfiniteQuery({
       queryKey: ["webhooks"],
       queryFn: async ({ pageParam }) => {
-        const url = new URL("http://localhost:3333/api/webhooks");
+        const url = new URL(`${import.meta.env.VITE_API_URL}/api/webhooks`);
 
         if (pageParam) {
           url.searchParams.set("cursor", pageParam);
@@ -80,13 +81,18 @@ export function WebhooksList() {
   }
 
   async function handleGenerateHandler() {
-    const response = await fetch("http://localhost:3333/api/generate", {
-      method: "POST",
-      body: JSON.stringify({ webhookIds: checkedWebhooksIds }),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
+    setIsLoadingHandler(true);
+
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}/api/generate`,
+      {
+        method: "POST",
+        body: JSON.stringify({ webhookIds: checkedWebhooksIds }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
 
     type GenerateResponse = { code: string };
 
@@ -94,6 +100,7 @@ export function WebhooksList() {
 
     setGeneratedHandlerCode(data.code);
     setIsCodeDialogOpen(true);
+    setIsLoadingHandler(false);
   }
 
   const hasAnyWebhookChecked = checkedWebhooksIds.length > 0;
@@ -104,11 +111,17 @@ export function WebhooksList() {
         <div className="space-y-1 p-2">
           <button
             disabled={!hasAnyWebhookChecked}
-            className="bg-indigo-400 text-white w-full rounded-lg flex items-center justify-center gap-3 py-2 font-medium text-sm disabled:opacity-50"
+            className="bg-indigo-400 text-white w-full rounded-lg cursor-pointer flex items-center justify-center gap-3 py-2 font-medium text-sm disabled:opacity-50"
             onClick={() => handleGenerateHandler()}
           >
-            <Wand2 className="size-4" />
-            Gerar handler
+            {isLoadingHandler ? (
+              <Loader2 className="size-5 animate-spin text-zinc-500" />
+            ) : (
+              <>
+                <Wand2 className="size-4" />
+                Gerar handler
+              </>
+            )}
           </button>
 
           {webhooks.map((webhook) => {

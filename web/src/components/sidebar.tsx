@@ -3,7 +3,7 @@ import { IconButton } from "./ui/icon-button";
 import { WebhooksList } from "./webhooks-list";
 import { Suspense, useState } from "react";
 
-const url = `http://localhost:3333/api/generate`;
+const url = `${import.meta.env.VITE_API_URL}/api/generate`;
 
 export function Sidebar() {
   const [isCopied, setIsCopied] = useState(false);
